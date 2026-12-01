@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>のむナビ — 飲酒記録</title>
+    <meta
+      name="description"
+      content="飲酒量とペースを記録して、自分の飲み方をふり返るアプリ。データは端末内だけに保存し、外部へ送信しません。"
+    />
+    <meta name="theme-color" content="#f4f6f9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="のむナビ" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="app-header" id="app-header">
+        <button
+          class="icon-btn"
+          id="header-back"
+          type="button"
+          data-action="header-back"
+          aria-label="戻る"
+          hidden
+        ></button>
+        <div class="app-header-titles">
+          <h1 id="app-title">のむナビ</h1>
+          <p id="app-subtitle">楽しく、健康に。お酒をもっと安心に。</p>
+        </div>
+        <a class="icon-btn" id="header-settings" href="#/settings" aria-label="設定"></a>
+      </header>
+
+      <main id="main" class="main" aria-live="polite"></main>
+
+      <nav id="bottom-nav" class="bottom-nav" aria-label="メインメニュー">
+        <a class="nav-item" href="#/home" data-nav="home">
+          <span class="nav-icon" data-icon="home"></span>
+          <span class="nav-label">ホーム</span>
+        </a>
+        <a class="nav-item" href="#/timeline" data-nav="timeline">
+          <span class="nav-icon" data-icon="timeline"></span>
+          <span class="nav-label">タイムライン</span>
+        </a>
+        <a class="nav-item nav-item-record" href="#/pick" data-nav="pick">
+          <span class="nav-icon nav-icon-plus" data-icon="plus"></span>
+          <span class="nav-label">お酒を記録</span>
+        </a>
+        <a class="nav-item" href="#/settings" data-nav="settings">
+          <span class="nav-icon" data-icon="gear"></span>
+          <span class="nav-label">設定</span>
+        </a>
+      </nav>
+    </div>
+
+    <dialog id="alert-dialog" class="dialog alert-dialog" aria-labelledby="alert-title">
+      <div class="alert-body">
+        <div class="alert-icon" id="alert-icon"></div>
+        <h2 id="alert-title" class="alert-title">飲みすぎに注意！</h2>
+        <p class="alert-text" id="alert-text"></p>
+        <div class="alert-current">
+          <p class="alert-current-label">現在の純アルコール量</p>
+          <p class="alert-current-value">
+            <strong id="alert-total">0.0</strong><span class="alert-unit">g</span>
+          </p>
+          <div class="alert-bar">
+            <div class="alert-bar-fill" id="alert-bar-fill"></div>
+          </div>
+          <p class="alert-basis">
+            注意基準 <span id="alert-limit">0.0</span> g（推定・目安）
+          </p>
+          <p class="alert-pace" id="alert-pace" hidden></p>
+        </div>
+        <button class="btn btn-water" type="button" data-action="alert-water">
+          水・お茶を飲む
+        </button>
+        <button class="btn btn-secondary" type="button" data-action="alert-close">
+          閉じる
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog confirm-dialog" aria-labelledby="confirm-title">
+      <h2 id="confirm-title" class="confirm-title">削除しますか？</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" type="button" data-action="confirm-cancel">
+          キャンセル
+        </button>
+        <button class="btn btn-danger" type="button" data-action="confirm-ok">
+          削除する
+        </button>
+      </div>
+    </dialog>
+
+    <dialog
+      id="breakdown-dialog"
+      class="dialog breakdown-dialog"
+      aria-labelledby="breakdown-title"
+    >
+      <div class="breakdown-inner" id="breakdown-inner"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <span class="toast-text" id="toast-text"></span>
+      <button class="toast-action" type="button" id="toast-action" data-action="undo-toast" hidden>
+        取り消す（<span id="toast-count">5</span>秒）
+      </button>
+      <button class="toast-close" type="button" data-action="toast-close" aria-label="閉じる">
+        ×
+      </button>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

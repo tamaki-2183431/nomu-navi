@@ -1,0 +1,3 @@
+# Cloudflare Pages のビルド出力先はGUIが編集不可のため、このファイルで指定する
+name = "nomu-navi"
+pages_build_output_dir = "./"
