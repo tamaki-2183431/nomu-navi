@@ -2066,6 +2066,35 @@ function onInput(event) {
 
 /* ---------------------------------------------------------------- 起動 */
 
+/** 既存ユーザーにも新しいプリセットを反映する（id が無いものだけ追加。編集済みの値は保持） */
+async function syncPresetDrinks() {
+  const stored = state.drinks ?? [];
+  const known = new Set(stored.map((drink) => drink.id));
+  const added = PRESET_DRINKS.filter((drink) => !known.has(drink.id)).map((drink) => ({
+    ...drink,
+    sizes: drink.sizes.map((size) => ({ ...size })),
+  }));
+
+  // 既知の不具合: 旧「ウイスキー・ロック 90ml」は純アルコールを約2倍に過大計算していた
+  const whisky = stored.find((drink) => drink.id === 'whisky');
+  let fixed = false;
+  if (whisky && Array.isArray(whisky.sizes)) {
+    whisky.sizes = whisky.sizes.map((size) => {
+      if (size.label === 'ロック' && Number(size.volumeMl) === 90) {
+        fixed = true;
+        return { ...size, volumeMl: 30 };
+      }
+      return size;
+    });
+  }
+
+  if (fixed) await put(STORES.drinks, whisky);
+  if (added.length) await bulkPut(STORES.drinks, added);
+  if (added.length || fixed) {
+    state.drinks = (await getAll(STORES.drinks)).sort(byDrinkOrder);
+  }
+}
+
 async function loadState() {
   let settings = await getOne(STORES.settings, 'main');
   if (!settings) {
@@ -2088,6 +2117,7 @@ async function loadState() {
   };
   state.drinks = (await getAll(STORES.drinks)).sort(byDrinkOrder);
   state.events = (await getAll(STORES.events)).sort((a, b) => a.at - b.at);
+  await syncPresetDrinks();
 }
 
 function fillNavIcons() {

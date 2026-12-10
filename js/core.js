@@ -447,7 +447,7 @@ export function recordLabel(record = {}) {
   return name || size || '飲酒';
 }
 
-/** プリセットのお酒（M10）。favorite が true の4種がお気に入り初期値。 */
+/** プリセットのお酒。favorite が true の4種がお気に入り初期値。 */
 export const PRESET_DRINKS = [
   {
     id: 'beer',
@@ -458,8 +458,13 @@ export const PRESET_DRINKS = [
     favorite: true,
     order: 0,
     sizes: [
-      { label: 'グラス', volumeMl: 250 },
+      { label: '缶 350', volumeMl: 350 },
       { label: '中ジョッキ', volumeMl: 500 },
+      { label: '缶 500', volumeMl: 500 },
+      { label: 'グラス', volumeMl: 250 },
+      { label: '瓶 小', volumeMl: 334 },
+      { label: '瓶 中', volumeMl: 500 },
+      { label: '瓶 大', volumeMl: 633 },
       { label: '大ジョッキ', volumeMl: 1000 },
     ],
   },
@@ -473,21 +478,23 @@ export const PRESET_DRINKS = [
     order: 1,
     sizes: [
       { label: 'グラス', volumeMl: 250 },
-      { label: '缶', volumeMl: 350 },
+      { label: '缶 350', volumeMl: 350 },
+      { label: '缶 500', volumeMl: 500 },
       { label: 'ジョッキ', volumeMl: 500 },
     ],
   },
   {
     id: 'chuhai',
-    name: 'チューハイ',
+    name: 'チューハイ・サワー',
     abv: 5,
     icon: 'chuhai',
     color: 'mint',
     favorite: true,
     order: 2,
     sizes: [
+      { label: '缶 350', volumeMl: 350 },
+      { label: '缶 500', volumeMl: 500 },
       { label: 'グラス', volumeMl: 250 },
-      { label: '缶', volumeMl: 350 },
       { label: 'ジョッキ', volumeMl: 500 },
     ],
   },
@@ -502,7 +509,34 @@ export const PRESET_DRINKS = [
     sizes: [
       { label: 'シングル', volumeMl: 30 },
       { label: 'ダブル', volumeMl: 60 },
-      { label: 'ロック', volumeMl: 90 },
+      { label: 'ロック', volumeMl: 30 },
+    ],
+  },
+  {
+    id: 'whisky-wari',
+    name: 'ウイスキー割り',
+    abv: 10,
+    icon: 'highball',
+    color: 'lilac',
+    favorite: false,
+    order: 4,
+    sizes: [
+      { label: '水割り', volumeMl: 180 },
+      { label: 'お湯割り', volumeMl: 180 },
+      { label: 'ロング', volumeMl: 240 },
+    ],
+  },
+  {
+    id: 'strong',
+    name: 'ストロング系',
+    abv: 9,
+    icon: 'chuhai',
+    color: 'mint',
+    favorite: false,
+    order: 5,
+    sizes: [
+      { label: '缶 350', volumeMl: 350 },
+      { label: '缶 500', volumeMl: 500 },
     ],
   },
   {
@@ -512,11 +546,13 @@ export const PRESET_DRINKS = [
     icon: 'sake',
     color: 'sand',
     favorite: false,
-    order: 10,
+    order: 6,
     sizes: [
       { label: '1合', volumeMl: 180 },
       { label: '半合', volumeMl: 90 },
       { label: '2合', volumeMl: 360 },
+      { label: 'ワンカップ', volumeMl: 180 },
+      { label: '1勺', volumeMl: 18 },
     ],
   },
   {
@@ -526,11 +562,25 @@ export const PRESET_DRINKS = [
     icon: 'wine',
     color: 'rose',
     favorite: false,
-    order: 11,
+    order: 7,
     sizes: [
       { label: 'ワイングラス', volumeMl: 125 },
       { label: 'グラス', volumeMl: 250 },
+      { label: 'ハーフボトル', volumeMl: 375 },
       { label: 'ボトル', volumeMl: 750 },
+    ],
+  },
+  {
+    id: 'sparkling',
+    name: 'スパークリングワイン',
+    abv: 11,
+    icon: 'wine',
+    color: 'rose',
+    favorite: false,
+    order: 8,
+    sizes: [
+      { label: 'グラス', volumeMl: 125 },
+      { label: 'ハーフボトル', volumeMl: 375 },
     ],
   },
   {
@@ -540,10 +590,52 @@ export const PRESET_DRINKS = [
     icon: 'shochu',
     color: 'sky',
     favorite: false,
+    order: 9,
+    sizes: [
+      { label: 'ロック', volumeMl: 90 },
+      { label: 'ストレート', volumeMl: 90 },
+      { label: '1合', volumeMl: 180 },
+    ],
+  },
+  {
+    id: 'shochu-wari',
+    name: '焼酎割り',
+    abv: 12.5,
+    icon: 'shochu',
+    color: 'sky',
+    favorite: false,
+    order: 10,
+    sizes: [
+      { label: '水割り', volumeMl: 180 },
+      { label: 'お湯割り', volumeMl: 180 },
+      { label: 'ソーダ割り', volumeMl: 180 },
+      { label: 'お茶割り', volumeMl: 180 },
+    ],
+  },
+  {
+    id: 'umeshu',
+    name: '梅酒',
+    abv: 12,
+    icon: 'wine',
+    color: 'rose',
+    favorite: false,
+    order: 11,
+    sizes: [
+      { label: 'ロック', volumeMl: 90 },
+      { label: 'ストレート', volumeMl: 60 },
+    ],
+  },
+  {
+    id: 'umeshu-soda',
+    name: '梅酒ソーダ',
+    abv: 6,
+    icon: 'highball',
+    color: 'rose',
+    favorite: false,
     order: 12,
     sizes: [
-      { label: 'グラス', volumeMl: 90 },
-      { label: '1合', volumeMl: 180 },
+      { label: 'グラス', volumeMl: 180 },
+      { label: 'ロング', volumeMl: 240 },
     ],
   },
   {
@@ -557,6 +649,19 @@ export const PRESET_DRINKS = [
     sizes: [
       { label: 'グラス', volumeMl: 200 },
       { label: 'ロング', volumeMl: 300 },
+    ],
+  },
+  {
+    id: 'cider',
+    name: 'シードル',
+    abv: 5,
+    icon: 'beer',
+    color: 'amber',
+    favorite: false,
+    order: 14,
+    sizes: [
+      { label: '缶 350', volumeMl: 350 },
+      { label: '瓶 330', volumeMl: 330 },
     ],
   },
 ];
