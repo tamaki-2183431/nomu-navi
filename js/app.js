@@ -2075,6 +2075,13 @@ async function syncPresetDrinks() {
     sizes: drink.sizes.map((size) => ({ ...size })),
   }));
 
+  // シードルはビールと紛らわしいためプリセットから外す（既存端末の登録も削除）
+  let removed = false;
+  if (known.has('cider')) {
+    await remove(STORES.drinks, 'cider');
+    removed = true;
+  }
+
   // 既知の不具合: 旧「ウイスキー・ロック 90ml」は純アルコールを約2倍に過大計算していた
   const whisky = stored.find((drink) => drink.id === 'whisky');
   let fixed = false;
@@ -2090,7 +2097,7 @@ async function syncPresetDrinks() {
 
   if (fixed) await put(STORES.drinks, whisky);
   if (added.length) await bulkPut(STORES.drinks, added);
-  if (added.length || fixed) {
+  if (added.length || fixed || removed) {
     state.drinks = (await getAll(STORES.drinks)).sort(byDrinkOrder);
   }
 }

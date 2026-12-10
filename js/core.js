@@ -651,19 +651,6 @@ export const PRESET_DRINKS = [
       { label: 'ロング', volumeMl: 300 },
     ],
   },
-  {
-    id: 'cider',
-    name: 'シードル',
-    abv: 5,
-    icon: 'beer',
-    color: 'amber',
-    favorite: false,
-    order: 14,
-    sizes: [
-      { label: '缶 350', volumeMl: 350 },
-      { label: '瓶 330', volumeMl: 330 },
-    ],
-  },
 ];
 
 export const DEFAULT_SETTINGS = {
