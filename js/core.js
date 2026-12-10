@@ -458,11 +458,11 @@ export const PRESET_DRINKS = [
     favorite: true,
     order: 0,
     sizes: [
+      { label: 'グラス', volumeMl: 250 },
+      { label: '瓶 小', volumeMl: 334 },
       { label: '缶 350', volumeMl: 350 },
       { label: '中ジョッキ', volumeMl: 500 },
       { label: '缶 500', volumeMl: 500 },
-      { label: 'グラス', volumeMl: 250 },
-      { label: '瓶 小', volumeMl: 334 },
       { label: '瓶 中', volumeMl: 500 },
       { label: '瓶 大', volumeMl: 633 },
       { label: '大ジョッキ', volumeMl: 1000 },
@@ -492,9 +492,9 @@ export const PRESET_DRINKS = [
     favorite: true,
     order: 2,
     sizes: [
+      { label: 'グラス', volumeMl: 250 },
       { label: '缶 350', volumeMl: 350 },
       { label: '缶 500', volumeMl: 500 },
-      { label: 'グラス', volumeMl: 250 },
       { label: 'ジョッキ', volumeMl: 500 },
     ],
   },
@@ -508,8 +508,8 @@ export const PRESET_DRINKS = [
     order: 3,
     sizes: [
       { label: 'シングル', volumeMl: 30 },
-      { label: 'ダブル', volumeMl: 60 },
       { label: 'ロック', volumeMl: 30 },
+      { label: 'ダブル', volumeMl: 60 },
     ],
   },
   {
@@ -548,11 +548,11 @@ export const PRESET_DRINKS = [
     favorite: false,
     order: 6,
     sizes: [
-      { label: '1合', volumeMl: 180 },
-      { label: '半合', volumeMl: 90 },
-      { label: '2合', volumeMl: 360 },
-      { label: 'ワンカップ', volumeMl: 180 },
       { label: '1勺', volumeMl: 18 },
+      { label: '半合', volumeMl: 90 },
+      { label: '1合', volumeMl: 180 },
+      { label: 'ワンカップ', volumeMl: 180 },
+      { label: '2合', volumeMl: 360 },
     ],
   },
   {
@@ -621,8 +621,8 @@ export const PRESET_DRINKS = [
     favorite: false,
     order: 11,
     sizes: [
-      { label: 'ロック', volumeMl: 90 },
       { label: 'ストレート', volumeMl: 60 },
+      { label: 'ロック', volumeMl: 90 },
     ],
   },
   {

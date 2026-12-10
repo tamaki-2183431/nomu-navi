@@ -2066,7 +2066,7 @@ function onInput(event) {
 
 /* ---------------------------------------------------------------- 起動 */
 
-/** 既存ユーザーにも新しいプリセットを反映する（id が無いものだけ追加。編集済みの値は保持） */
+/** 既存ユーザーにも新しいプリセット・サイズを反映する（id/サイズ名が無いものだけ追加。編集済みの値は保持） */
 async function syncPresetDrinks() {
   const stored = state.drinks ?? [];
   const known = new Set(stored.map((drink) => drink.id));
@@ -2084,20 +2084,33 @@ async function syncPresetDrinks() {
 
   // 既知の不具合: 旧「ウイスキー・ロック 90ml」は純アルコールを約2倍に過大計算していた
   const whisky = stored.find((drink) => drink.id === 'whisky');
-  let fixed = false;
   if (whisky && Array.isArray(whisky.sizes)) {
-    whisky.sizes = whisky.sizes.map((size) => {
-      if (size.label === 'ロック' && Number(size.volumeMl) === 90) {
-        fixed = true;
-        return { ...size, volumeMl: 30 };
-      }
-      return size;
-    });
+    whisky.sizes = whisky.sizes.map((size) =>
+      size.label === 'ロック' && Number(size.volumeMl) === 90 ? { ...size, volumeMl: 30 } : size
+    );
   }
 
-  if (fixed) await put(STORES.drinks, whisky);
+  // プリセットに追加されたサイズ（缶・瓶など）を既存の登録にも足し、容量の昇順に並べる
+  let updated = false;
+  for (const preset of PRESET_DRINKS) {
+    const drink = stored.find((d) => d.id === preset.id);
+    if (!drink || !Array.isArray(drink.sizes)) continue;
+    const labels = new Set(drink.sizes.map((size) => size.label));
+    const missing = preset.sizes.filter((size) => !labels.has(size.label)).map((size) => ({ ...size }));
+    const before = drink.sizes.map((size) => `${size.label}:${size.volumeMl}`).join('|');
+    const next = (missing.length ? drink.sizes.concat(missing) : drink.sizes.slice())
+      .sort((a, b) => Number(a.volumeMl) - Number(b.volumeMl));
+    const after = next.map((size) => `${size.label}:${size.volumeMl}`).join('|');
+    if (before !== after) {
+      drink.sizes = next;
+      await put(STORES.drinks, drink);
+      updated = true;
+    }
+  }
+
+  if (whisky) await put(STORES.drinks, whisky);
   if (added.length) await bulkPut(STORES.drinks, added);
-  if (added.length || fixed || removed) {
+  if (added.length || removed || updated) {
     state.drinks = (await getAll(STORES.drinks)).sort(byDrinkOrder);
   }
 }
