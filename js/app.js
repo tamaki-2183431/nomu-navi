@@ -907,7 +907,14 @@ function viewTimeline(dateParam) {
   </div>`;
 }
 
-function viewCalendar() {
+function monthOfKey(key) {
+  const [year, month] = String(key).split('-').map(Number);
+  if (!year || !month) return null;
+  return { year, month: month - 1 };
+}
+
+/** カレンダー本体（カレンダー画面とタイムライン画面で共用） */
+function calendarCardHtml({ selectedKey = '' } = {}) {
   const now = new Date();
   if (!state.calendar) {
     state.calendar = { year: now.getFullYear(), month: now.getMonth() };
@@ -925,21 +932,18 @@ function viewCalendar() {
     totals.set(key, round1((totals.get(key) ?? 0) + (Number(event.g) || 0)));
   }
 
-  const marks = { over: 0, near: 0 };
-
   const cellHtml = (cell) => {
     if (!cell.inMonth) return '<span class="cal-cell is-blank" aria-hidden="true"></span>';
     const total = totals.get(cell.key) ?? 0;
     const impact = recordImpact({ todayG: 0, g: total, limitG: guide });
     const level = total > 0 ? impact.level : 'none';
-    if (level === 'over') marks.over += 1;
-    if (level === 'near') marks.near += 1;
+    const selected = cell.key === selectedKey;
     const label =
       level === 'over' ? '目安超過' : level === 'near' ? '80%以上' : total > 0 ? '記録あり' : '記録なし';
-    return `<button class="cal-cell${level === 'over' ? ' is-over' : ''}${level === 'near' ? ' is-near' : ''}${cell.key === today ? ' is-today' : ''}"
+    return `<button class="cal-cell${level === 'over' ? ' is-over' : ''}${level === 'near' ? ' is-near' : ''}${cell.key === today ? ' is-today' : ''}${selected ? ' is-selected' : ''}"
       type="button" data-action="open-day" data-date="${cell.key}"
-      data-testid="cal-cell"
-      aria-label="${month + 1}月${cell.day}日 ${total > 0 ? `${Math.round(total)}g ` : ''}${label}">
+      data-testid="cal-cell" aria-pressed="${selected ? 'true' : 'false'}"
+      aria-label="${month + 1}月${cell.day}日 ${total > 0 ? `${Math.round(total)}g ` : ''}${label}${selected ? ' 表示中' : ''}">
       <span class="cal-num">${cell.day}</span>
       ${total > 0 ? `<span class="cal-g">${Math.round(total)}g</span>` : ''}
       ${level === 'over' ? '<span class="cal-mark cal-mark-over" aria-hidden="true">!</span>' : ''}
@@ -947,8 +951,7 @@ function viewCalendar() {
     </button>`;
   };
 
-  return `<div class="view view-calendar">
-    <div class="calendar-card">
+  return `<div class="calendar-card">
       <div class="calendar-head">
         <button class="cal-nav" type="button" data-action="cal-prev" aria-label="前月">${icon('back', { size: 20 })}</button>
         <div class="calendar-title-wrap">
@@ -969,8 +972,64 @@ function viewCalendar() {
         <span class="legend-item"><span class="legend-mark legend-over" aria-hidden="true">!</span>目安超過</span>
         <span class="legend-item"><span class="legend-mark legend-near" aria-hidden="true"></span>目安の80%以上</span>
       </p>
+    </div>`;
+}
+
+function viewCalendar() {
+  return `<div class="view view-calendar">
+    ${calendarCardHtml()}
+    <p class="calendar-note">日付をタップすると、その日のタイムラインが開きます。過去の日は閲覧のみです。</p>
+  </div>`;
+}
+
+function viewTimeline(dateParam) {
+  const today = todayKey();
+  const key = dateParam && parseDayKey(dateParam) !== null ? dateParam : today;
+  // 表示する日付が変わったら、カレンダーの月もその日付に合わせる（月送りだけの再描画では維持）
+  if (calendarSyncedDay !== key) {
+    const monthInfo = monthOfKey(key);
+    if (monthInfo) state.calendar = monthInfo;
+    calendarSyncedDay = key;
+  }
+  const isToday = key === today;
+  const day = summarizeDay(state.events, key);
+  const dateLabel = formatDayLabel(key);
+
+  return `<div class="view view-timeline">
+    ${calendarCardHtml({ selectedKey: key })}
+    <div class="timeline-head" id="tl-day">
+      <h2 class="timeline-title" data-testid="timeline-title">${isToday ? '今日のタイムライン' : `${dateLabel}のタイムライン`}</h2>
     </div>
-    <p class="calendar-note">日付をタップすると、その日の記録を確認できます。過去の日は閲覧のみです。</p>
+    <div class="timeline-summary" data-testid="timeline-summary">
+      <span>純アルコール量 <strong data-testid="day-total">${formatG(day.totalG)}</strong> g</span>
+      <span data-testid="day-cups">${day.cups} 杯</span>
+      <span data-testid="day-water">水・お茶 ${day.waterCount} 回</span>
+    </div>
+    ${
+      !isToday
+        ? `<p class="timeline-readonly" data-testid="timeline-readonly">${icon('info', { size: 16 })} 過去の記録は閲覧のみです</p>`
+        : ''
+    }
+    ${
+      day.events.length
+        ? `<ul class="timeline" data-testid="timeline">${day.events
+            .map((event) => timelineRow(event, { editable: isToday && event.type === 'drink' }))
+            .join('')}</ul>`
+        : `<div class="empty-state" data-testid="timeline-empty">
+            <span class="empty-icon">${icon('timeline', { size: 40 })}</span>
+            <p class="empty-title">${isToday ? '今日の記録はまだありません' : 'この日の記録はありません'}</p>
+            <p class="empty-note">${isToday ? '「お酒を記録」から1杯目を記録してみましょう。' : 'カレンダーから別の日を選べます。'}</p>
+          </div>`
+    }
+    ${
+      isToday
+        ? `<div class="timeline-foot">
+      <button class="btn btn-water-soft" type="button" data-action="add-water" data-testid="quick-water">
+        ${icon('water', { size: 20 })}<span>水・お茶を追加</span>
+      </button>
+    </div>`
+        : ''
+    }
   </div>`;
 }
 
@@ -1205,7 +1264,7 @@ function viewData() {
   const eventCount = state.events.length;
   return `<div class="view view-form">
     <div class="settings-group">
-      ${settingsRow({ href: '#/calendar', iconName: 'chart', label: '過去の記録を見る', testId: 'row-calendar' })}
+      ${settingsRow({ href: '#/timeline', iconName: 'chart', label: '過去の記録を見る', testId: 'row-calendar' })}
     </div>
     <section class="card form-card">
       <h2 class="card-title">エクスポート</h2>
@@ -1238,7 +1297,7 @@ function viewHelp() {
         <li>確認画面で内容と純アルコール量を確かめ、「この内容で記録する」で記録します。記録しないときは「戻る」で戻れます。</li>
         <li>記録直後のトーストの「取り消す」を押すと、5秒以内なら記録を取り消せます。</li>
         <li>ホームには今日の杯数・純アルコール量と、最初の1杯からの経過時間が表示されます。</li>
-        <li>タイムラインで今日の記録を確認・編集・削除できます。日付をタップするとカレンダーが開き、過去の日も閲覧できます。</li>
+        <li>タイムラインの上のカレンダーで日付をタップすると、その日の記録に切り替わります。過去の日は閲覧のみです。</li>
         <li>設定でプロフィール・お酒・注意基準を変更できます。データはこの端末のブラウザ内だけに保存されます。</li>
       </ol>
     </section>
@@ -1438,6 +1497,8 @@ function applyChrome(route) {
 }
 
 let lastRouteKey = null;
+let pendingTimelineScroll = false;
+let calendarSyncedDay = null;
 
 function render() {
   const route = state.route;
@@ -1449,6 +1510,10 @@ function render() {
   if (routeKey !== lastRouteKey) {
     window.scrollTo(0, 0);
     lastRouteKey = routeKey;
+  }
+  if (pendingTimelineScroll && route.name === 'timeline') {
+    pendingTimelineScroll = false;
+    document.getElementById('tl-day')?.scrollIntoView({ block: 'start' });
   }
   startHomeTicker();
 }
@@ -1951,7 +2016,13 @@ async function onClick(event) {
       break;
     case 'open-day':
       event.preventDefault();
-      if (target.dataset.date) navigate(`#/timeline/${target.dataset.date}`);
+      if (target.dataset.date) {
+        const picked = monthOfKey(target.dataset.date);
+        if (picked) state.calendar = picked;
+        calendarSyncedDay = target.dataset.date;
+        pendingTimelineScroll = true;
+        navigate(`#/timeline/${target.dataset.date}`);
+      }
       break;
     case 'alert-water':
       event.preventDefault();

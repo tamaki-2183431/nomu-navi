@@ -939,17 +939,6 @@ p {
   font-weight: 700;
 }
 
-.timeline-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 10px 6px;
-  margin: -8px -4px -8px 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted-page);
-}
 
 .timeline-readonly {
   display: flex;
@@ -1366,6 +1355,38 @@ p {
 
 .cal-cell:active:not(.is-blank) {
   background: #e9eff8;
+}
+
+/* タイムライン画面で選択中の日付 */
+.cal-cell.is-selected {
+  border-color: var(--blue-dark);
+  background: var(--blue);
+  color: #fff;
+}
+
+.cal-cell.is-selected .cal-g {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.cal-cell.is-selected .cal-mark-over {
+  color: #fff;
+}
+
+.cal-cell.is-selected .cal-mark-near {
+  background: #fff;
+}
+
+/* タイムライン上部のカレンダーは、下の記録が見えるよう少しだけ詰める */
+.view-timeline .calendar-card {
+  padding-bottom: 8px;
+}
+
+.view-timeline .cal-cell {
+  min-height: 42px;
+}
+
+.view-timeline .calendar-legend {
+  padding-top: 6px;
 }
 
 .cal-cell.is-over {
