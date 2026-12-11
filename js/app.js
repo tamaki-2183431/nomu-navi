@@ -859,54 +859,6 @@ function timelineRow(event, { editable }) {
   </li>`;
 }
 
-function viewTimeline(dateParam) {
-  const today = todayKey();
-  const key = dateParam && parseDayKey(dateParam) !== null ? dateParam : today;
-  const isToday = key === today;
-  const day = summarizeDay(state.events, key);
-  const dateLabel = formatDayLabel(key);
-
-  return `<div class="view view-timeline">
-    <div class="timeline-head">
-      <h2 class="timeline-title">${isToday ? '今日のタイムライン' : `${dateLabel}のタイムライン`}</h2>
-      <a class="timeline-date" href="#/calendar" data-testid="timeline-date">
-        ${isToday ? `今日 ${formatDateLabel(Date.now())}` : dateLabel}
-        ${icon('chevron', { size: 14 })}
-      </a>
-    </div>
-    <div class="timeline-summary" data-testid="timeline-summary">
-      <span>純アルコール量 <strong data-testid="day-total">${formatG(day.totalG)}</strong> g</span>
-      <span data-testid="day-cups">${day.cups} 杯</span>
-      <span data-testid="day-water">水・お茶 ${day.waterCount} 回</span>
-    </div>
-    ${
-      !isToday
-        ? `<p class="timeline-readonly" data-testid="timeline-readonly">${icon('info', { size: 16 })} 過去の記録は閲覧のみです</p>`
-        : ''
-    }
-    ${
-      day.events.length
-        ? `<ul class="timeline" data-testid="timeline">${day.events
-            .map((event) => timelineRow(event, { editable: isToday && event.type === 'drink' }))
-            .join('')}</ul>`
-        : `<div class="empty-state" data-testid="timeline-empty">
-            <span class="empty-icon">${icon('timeline', { size: 40 })}</span>
-            <p class="empty-title">${isToday ? '今日の記録はまだありません' : 'この日の記録はありません'}</p>
-            <p class="empty-note">${isToday ? '「お酒を記録」から1杯目を記録してみましょう。' : 'カレンダーから別の日を選べます。'}</p>
-          </div>`
-    }
-    ${
-      isToday
-        ? `<div class="timeline-foot">
-      <button class="btn btn-water-soft" type="button" data-action="add-water" data-testid="quick-water">
-        ${icon('water', { size: 20 })}<span>水・お茶を追加</span>
-      </button>
-    </div>`
-        : ''
-    }
-  </div>`;
-}
-
 function monthOfKey(key) {
   const [year, month] = String(key).split('-').map(Number);
   if (!year || !month) return null;
