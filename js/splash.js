@@ -20,7 +20,11 @@
   }
 
   if (FREEZE === null) {
-    try { if (localStorage.getItem(STORAGE_KEY) === today()) return; } catch (e) { /* 保存不可でも続行 */ }
+    // 検証用: ?splash=off を付けたときは起動スプラッシュを表示しない
+  try {
+    if (new URLSearchParams(location.search).get('splash') === 'off') return;
+  } catch (e) { /* 続行 */ }
+  try { if (localStorage.getItem(STORAGE_KEY) === today()) return; } catch (e) { /* 保存不可でも続行 */ }
   }
 
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

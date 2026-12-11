@@ -3,7 +3,7 @@
  * アプリ本体をキャッシュし、オフラインでも起動できるようにする。
  * 外部オリジンへのリクエストは一切扱わない（このアプリは外部通信を行わない）。
  */
-const CACHE_VERSION = 'nomu-navi-v13';
+const CACHE_VERSION = 'nomu-navi-v14';
 const APP_SHELL = [
   './',
   './index.html',
